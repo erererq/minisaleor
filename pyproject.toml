@@ -1,0 +1,39 @@
+# 🟩 [TEMPLATE] 项目基础元数据与工具规则（可由 `uv init` 生成或新项目复用微调）。
+[project]
+name = "mini-saleor"
+version = "0.1.0"
+description = "基于 FastAPI 最佳实践与 Saleor 领域建模思想的迷你电商后端学习项目"
+readme = "README.md"
+requires-python = ">=3.12"
+# 🟥 [HAND-WRITE] 运行时依赖清单：按项目需要手动填写或通过 `uv add <包名>` 自动追加。
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14.0",
+    "pydantic[email]>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    "pwdlib[argon2]>=0.2.1",
+    "pyjwt>=2.10.0",
+    "python-multipart>=0.0.18",
+]
+
+# 🟥 [HAND-WRITE] 开发/测试专用依赖（通过 `uv add --dev <包名>` 维护），上线镜像可跳过安装。
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "httpx>=0.28.0",
+    "ruff>=0.8.0",
+]
+
+# 🟩 [TEMPLATE] Pytest 与 Ruff 通用规则模板，跨项目直接复制使用即可。
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
