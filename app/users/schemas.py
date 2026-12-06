@@ -47,6 +47,10 @@ class UserRead(BaseModel):
     created_at: datetime
 
 
+class UserUpdate(BaseModel):
+    model_config=ConfigDict(str_strip_whitespace=True)
+    full_name:str=Field(min_length=1,max_length=100)
+
 # 🟩 [TEMPLATE] OAuth2 固定模板：协议规定登录必须返回 access_token 和 token_type="bearer"，
 # Swagger UI 的 Authorize 按钮靠这两个固定字段名识别令牌；谁调用它：users/router.py:login。
 # print(resp.model_dump()) -> {'access_token': 'eyJhbGciOi...', 'token_type': 'bearer'}
@@ -57,6 +61,8 @@ class TokenResponse(BaseModel):
     access_token: str
     # 令牌类型固定为 "bearer"，改名会导致 Swagger UI 无法自动拼出正确的 Bearer 请求头。
     token_type: str = "bearer"
+
+
 
 
 # === 本文件 X 光速查表（变量 -> 内存真实长相 -> 通俗等价物）===

@@ -91,6 +91,9 @@ def test_login_success_and_get_me(client: TestClient) -> None:
     assert me_data["full_name"] == "Carol"
 
 
+
+
+
 # 测试 4：验证密码错误时被 authenticate_user + router.py:login 准确拦截成 401。
 def test_login_wrong_password_returns_401(client: TestClient) -> None:
     # 先在当前用例的空内存库里注册 Dave。
@@ -125,6 +128,59 @@ def test_get_me_without_or_invalid_token_returns_401(client: TestClient) -> None
         headers={"Authorization": "Bearer invalid.token.value"},
     )
     assert bad_token_response.status_code == 401
+
+
+def test_update_name_with_token(client:TestClient)->None:
+    client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "carol@example.com",
+            "password": "secret123",
+            "full_name": "Carol",
+        },
+    )
+
+    login_response = client.post(
+        "/api/v1/auth/login",
+        data={"username": "carol@example.com", "password": "secret123"},
+    )
+    # print(login_response.status_code) -> 200（int）。
+    assert login_response.status_code == 200
+    # print(token_data) -> {'access_token': 'eyJhbGciOi...', 'token_type': 'bearer'}（普通 dict）。
+    token_data = login_response.json()
+
+    first_token_response=client.patch(
+        "/api/v1/users/me",
+        headers={"Authorization": f"Bearer {token_data['access_token']}"},
+        json={
+            "full_name":"Alice"
+        }
+    )
+
+    assert first_token_response.status_code == 200
+    token_name_data = first_token_response.json()
+    assert token_name_data["full_name"] == "Alice"
+
+    second_me_response = client.get(
+            "/api/v1/users/me",
+            headers={"Authorization": f"Bearer {token_data['access_token']}"},
+    )
+    second_me_data = second_me_response.json()
+    assert second_me_data["full_name"] == "Alice"
+
+    second_token_response=client.patch(
+        "/api/v1/users/me",
+        json={"full_name":"Alice"}
+    )
+    assert second_token_response.status_code == 401
+
+    blank_response = client.patch(
+        "/api/v1/users/me",
+        headers={"Authorization": f"Bearer {token_data['access_token']}"},
+        json={"full_name": "   "},
+    )
+    assert blank_response.status_code == 422
+
 
 
 # === 本文件 X 光速查表（变量 -> 内存真实长相 -> 通俗等价物）===

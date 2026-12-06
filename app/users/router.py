@@ -26,10 +26,10 @@ from app.users.deps import get_current_user
 from app.users.models import User
 
 # 跨文件引入入参/出参 Schema（UserRegister 安检、UserRead 脱敏、TokenResponse 登录返回）。
-from app.users.schemas import TokenResponse, UserRead, UserRegister
+from app.users.schemas import TokenResponse, UserRead, UserRegister,UserUpdate
 
 # 跨文件引入 service.py 的纯业务逻辑函数和自定义业务异常 EmailAlreadyExistsError。
-from app.users.service import EmailAlreadyExistsError, authenticate_user, create_user
+from app.users.service import EmailAlreadyExistsError, authenticate_user, create_user, update_user_full_name
 
 # 【通用规则】按业务域拆分 APIRouter（类似存放子路径清单的路由表列表），避免全堆进 main.py。
 # 谁调用它们：app/main.py 通过 app.include_router(...) 挂载进主应用；删了接口全部 404。
@@ -132,6 +132,19 @@ def read_current_user(
     # 直接把鉴权依赖捞出来的 User 返回，FastAPI 会套用 UserRead 序列化成脱敏 JSON。
     return current_user
 
+
+@users_router.patch(
+    "/me",
+    response_model=UserRead,
+    summary="修改名字"
+)
+def update_user_name(
+    payload:UserUpdate,
+    user:Annotated[User,Depends(get_current_user)],
+    db:Annotated[Session,Depends(get_db)]
+)->User:
+    return update_user_full_name(db,user,payload)
+    
 
 # === 本文件 X 光速查表（变量 -> 内存真实长相 -> 通俗等价物）===
 # auth_router: APIRouter('/api/v1/auth', ['/register', '/login']) -> 认证子路由列表

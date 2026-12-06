@@ -4,6 +4,9 @@
 # 引入 FastAPI 核心应用类；删了整个 Web 服务根本创建不起来。
 from fastapi import FastAPI
 
+# 跨文件引入购物车域路由器（Stage 3A 新增 5 个购物车接口）。
+from app.cart.router import cart_router
+
 # 跨文件引入 app/core/config.py 的配置单例 settings，用来读取应用标题等全局参数。
 from app.core.config import settings
 
@@ -43,6 +46,9 @@ app.include_router(auth_router)
 app.include_router(users_router)
 # Before -> After（返回 None）：挂载 Stage 2 商品路由器，新增 /api/v1/products 系列 5 个接口。
 app.include_router(products_router)
+
+# Before -> After（返回 None）：挂载 Stage 3A 购物车路由器，新增 /api/v1/cart 系列接口。
+app.include_router(cart_router)
 
 
 # === 本文件 X 光速查表（变量 -> 内存真实长相 -> 通俗等价物）===

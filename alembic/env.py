@@ -10,6 +10,9 @@ from sqlalchemy import engine_from_config, pool
 # 🟦 [AUTO-GEN] 引入 Alembic 运行时上下文对象，用于读取配置和执行迁移；删了整套迁移失效。
 from alembic import context
 
+# 🟨 [MANUAL-EDIT] 手动补入 1/4：导入购物车模型，确保 Base.metadata 能扫描到 cart_items 表。
+from app.cart import models as cart_models  # noqa: F401
+
 # 🟨 [MANUAL-EDIT] 手动补入 1/4：跨文件引入 settings，避免在 alembic.ini 里硬编码密码。
 from app.core.config import settings
 
@@ -18,7 +21,7 @@ from app.core.database import Base
 
 # 🟨 [MANUAL-EDIT] 手动补入 1/4（# noqa: F401 用来压制未使用警告，绝对不能删！）：
 # Before -> After：导入前 list(Base.metadata.tables.keys()) 为 []；
-# 导入 products 和 users 模型后变为 ['products', 'product_variants', 'users']。
+# 导入 cart、products 和 users 模型后变为 ['cart_items', 'products', 'product_variants', 'users']。
 from app.products import models as products_models  # noqa: F401
 from app.users import models as users_models  # noqa: F401
 
@@ -41,7 +44,8 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # 🟨 [MANUAL-EDIT] 手动改写 3/4：原模板这里是 None，必须改成 Base.metadata 才能自动检测模型！
-# print(list(target_metadata.tables.keys())) -> ['products', 'product_variants', 'users']。
+# print(list(target_metadata.tables.keys())) ->
+# ['cart_items', 'products', 'product_variants', 'users']。
 target_metadata = Base.metadata
 
 
@@ -118,7 +122,7 @@ else:
 
 # === 本文件 X 光速查表（变量 -> 内存真实长相 -> 通俗等价物）===
 # config: {'alembic': {'script_location': 'alembic', 'sqlalchemy.url': ...}} -> 两层 dict
-# target_metadata: {'users': Table(...), 'products': Table(...), 'product_variants': Table(...)}
+# target_metadata: {'users': ..., 'products': ..., 'product_variants': ..., 'cart_items': ...}
 # context.is_offline_mode(): False（加 --sql 时为 True） -> 普通 bool 开关
 # connectable: Engine(sqlite:///./mini_saleor.db) -> 存好地址的数据库拨号器
 # connection: <Connection closed=False> -> open() 拿到的已打开文件句柄

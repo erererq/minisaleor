@@ -13,7 +13,7 @@ from app.core.security import hash_password, verify_password
 from app.users.models import User
 
 # 跨文件引入注册入参 Schema，约束 create_user 接收的数据格式。
-from app.users.schemas import UserRegister
+from app.users.schemas import UserRegister,UserUpdate
 
 
 # 类比“后厨厨师 vs 前台服务员”：后厨发现没米了只管喊“没米了”（纯业务异常），
@@ -90,6 +90,13 @@ def authenticate_user(db: Session, email: str, password: str) -> User | None:
     if not verify_password(password, user.hashed_password):
         return None
     # 邮箱存在且密码正确，把 User 对象交回 router.py:login 去签发 JWT。
+    return user
+
+
+def update_user_full_name(db: Session, user: User, payload: UserUpdate) -> User:
+    user.full_name=payload.full_name.strip()
+    db.commit()
+    db.refresh(user)
     return user
 
 
